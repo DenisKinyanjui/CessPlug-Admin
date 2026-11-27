@@ -6,13 +6,24 @@ interface ChamaGroup {
   name: string;
   description: string;
   weeklyContribution: number;
-  totalWeeks: number;
+  totalWeeks?: number;
   currentWeek: number;
   members: any[];
   status: 'draft' | 'active' | 'paused' | 'completed';
   createdBy: string;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface CreateChamaData {
+  name: string;
+  description?: string;
+  weeklyContribution: number;
+}
+
+export interface ChamaMemberInput {
+  userId: string;
+  position: number;
 }
 
 export interface ChamaContribution {
@@ -67,9 +78,18 @@ export const getChamaById = async (id: string) => {
 };
 
 // Create chama
-export const createChama = async (data: Omit<ChamaGroup, '_id' | 'createdAt' | 'updatedAt'>) => {
+export const createChama = async (data: CreateChamaData) => {
   try {
     const response = await axiosInstance.post('/admin/chamas', data);
+    return response.data;
+  } catch (error: any) {
+    throw error.response?.data || error;
+  }
+};
+
+export const addMembersToChama = async (chamaId: string, members: ChamaMemberInput[]) => {
+  try {
+    const response = await axiosInstance.post(`/admin/chamas/${chamaId}/add-members`, { members });
     return response.data;
   } catch (error: any) {
     throw error.response?.data || error;
@@ -79,7 +99,16 @@ export const createChama = async (data: Omit<ChamaGroup, '_id' | 'createdAt' | '
 // Update chama
 export const updateChama = async (id: string, data: Partial<ChamaGroup>) => {
   try {
-    const response = await axiosInstance.post(`/admin/chamas/${id}`, data);
+    const response = await axiosInstance.put(`/admin/chamas/${id}`, data);
+    return response.data;
+  } catch (error: any) {
+    throw error.response?.data || error;
+  }
+};
+
+export const replaceChamaMembers = async (chamaId: string, members: ChamaMemberInput[]) => {
+  try {
+    const response = await axiosInstance.put(`/admin/chamas/${chamaId}/members`, { members });
     return response.data;
   } catch (error: any) {
     throw error.response?.data || error;

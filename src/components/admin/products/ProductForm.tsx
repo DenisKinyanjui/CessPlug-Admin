@@ -33,7 +33,6 @@ interface ProductFormData {
   originalPrice: number;
   category: string;
   brand: string;
-  stock: number;
   tags: string[];
   images: string[];
   specifications: { [key: string]: any };
@@ -52,7 +51,6 @@ interface InitialProductData {
   originalPrice?: number;
   category?: string | { _id: string; name: string; slug: string };
   brand?: string | { _id: string; name: string; slug: string };
-  stock?: number;
   tags?: string[];
   images?: string[];
   specifications?: { [key: string]: any };
@@ -99,7 +97,6 @@ const ProductForm: React.FC<ProductFormProps> = ({
       originalPrice: initialData?.originalPrice || 0,
       category: extractObjectId(initialData?.category),
       brand: extractObjectId(initialData?.brand),
-      stock: initialData?.stock || 0,
       tags: initialData?.tags || [],
       images: initialData?.images || [],
       specifications: initialData?.specifications || {},
@@ -128,7 +125,6 @@ const ProductForm: React.FC<ProductFormProps> = ({
         originalPrice: initialData.originalPrice || prev.originalPrice,
         category: extractObjectId(initialData.category),
         brand: extractObjectId(initialData.brand),
-        stock: initialData.stock || prev.stock,
         tags: initialData.tags || prev.tags,
         images: initialData.images || prev.images,
         specifications: initialData.specifications || prev.specifications,
@@ -249,8 +245,6 @@ const ProductForm: React.FC<ProductFormProps> = ({
     if (!formData.price || formData.price <= 0) newErrors.price = 'Valid price is required';
     if (!formData.category) newErrors.category = 'Category is required';
     if (!formData.brand) newErrors.brand = 'Brand is required';
-    if (!formData.stock || formData.stock < 0) newErrors.stock = 'Valid stock quantity is required';
-
     // Validate category-specific fields
     if (selectedCategory?.customFields) {
       selectedCategory.customFields.forEach(field => {
@@ -271,8 +265,7 @@ const ProductForm: React.FC<ProductFormProps> = ({
       const submitData: ProductFormData = {
         ...formData,
         price: Number(formData.price),
-        originalPrice: Number(formData.originalPrice),
-        stock: Number(formData.stock)
+        originalPrice: Number(formData.originalPrice)
       };
       
       console.log('Submitting form data:', submitData);
@@ -403,25 +396,6 @@ const ProductForm: React.FC<ProductFormProps> = ({
               ))}
             </select>
             {errors.brand && <p className="text-sm text-red-500 mt-1">{errors.brand}</p>}
-          </div>
-
-          {/* Stock */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Stock Quantity <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="number"
-              min="0"
-              value={formData.stock}
-              onChange={(e) => handleFieldChange('stock', parseInt(e.target.value) || 0)}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                errors.stock ? 'border-red-500' : 'border-gray-300'
-              }`}
-              placeholder="0"
-              disabled={loading}
-            />
-            {errors.stock && <p className="text-sm text-red-500 mt-1">{errors.stock}</p>}
           </div>
 
           {/* Status */}

@@ -21,7 +21,6 @@ export interface Product {
     name: string;
     slug: string;
   };
-  stock: number;
   tags: string[];
   rating: number;
   numReviews: number;
@@ -52,8 +51,6 @@ export type ProductSortBy =
   | 'newest' 
   | 'name' 
   | 'popularity' 
-  | 'stock_low' 
-  | 'stock_high' 
   | 'oldest';
 
 export interface ProductFilters {
@@ -112,7 +109,6 @@ export interface CreateProductData {
   images: string[];
   brand: string;
   category: string;
-  stock: number;
   tags: string[];
   specifications?: { [key: string]: any }; // Legacy field
   specs?: { [key: string]: string | number }; // New dynamic specs field
@@ -140,7 +136,6 @@ export interface ProductFormData {
   images: string[];
   brand: string;
   category: string;
-  stock: string | number;
   tags: string[];
   specs?: ProductFormSpec[] | { [key: string]: string | number }; // Flexible format
   features?: string[];
@@ -209,8 +204,6 @@ export interface ProductStats {
   total: number;
   active: number;
   inactive: number;
-  lowStock: number;
-  outOfStock: number;
   featured: number;
   newArrivals: number;
   bestSellers: number;
@@ -316,8 +309,6 @@ export class ProductSpecUtils {
       newest: 'Newest First',
       name: 'Name: A to Z',
       popularity: 'Most Popular',
-      stock_low: 'Stock: Low to High',
-      stock_high: 'Stock: High to Low',
       oldest: 'Oldest First'
     };
     return sortNames[sortBy] || sortBy;
@@ -335,8 +326,6 @@ export class ProductSpecUtils {
       { value: 'price_high', label: 'Price: High to Low' },
       { value: 'rating', label: 'Highest Rated' },
       { value: 'popularity', label: 'Most Popular' },
-      { value: 'stock_high', label: 'Stock: High to Low' },
-      { value: 'stock_low', label: 'Stock: Low to High' }
     ];
   }
 }

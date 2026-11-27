@@ -1,6 +1,5 @@
 import React from 'react';
-import { X } from 'lucide-react';
-
+import { Plus, X } from 'lucide-react';
 interface Category {
   id: string;
   name: string;
@@ -33,7 +32,6 @@ interface ProductFormData {
   originalPrice: number;
   category: string;
   brand: string;
-  stock: number;
   tags: string[];
   images: string[];
   specifications: { [key: string]: any };
@@ -49,12 +47,10 @@ interface BasicInfoFormProps {
   brands: Brand[];
   errors: { [key: string]: string };
   loading: boolean;
-  tagInput: string;
   onFieldChange: (field: keyof ProductFormData, value: any) => void;
   onCategoryChange: (categoryId: string) => void;
-  onTagInputChange: (value: string) => void;
-  onTagInput: (e: React.KeyboardEvent<HTMLInputElement>) => void;
-  onRemoveTag: (tagToRemove: string) => void;
+  onCreateCategory: (name: string) => Promise<void>;
+  onCreateBrand: (name: string) => Promise<void>;
 }
 
 const BasicInfoForm: React.FC<BasicInfoFormProps> = ({
@@ -63,13 +59,46 @@ const BasicInfoForm: React.FC<BasicInfoFormProps> = ({
   brands,
   errors,
   loading,
-  tagInput,
   onFieldChange,
   onCategoryChange,
-  onTagInputChange,
-  onTagInput,
-  onRemoveTag
+  onCreateCategory,
+  onCreateBrand
 }) => {
+  const [catalogModal, setCatalogModal] = React.useState<'category' | 'brand' | null>(null);
+  const [catalogName, setCatalogName] = React.useState('');
+  const [catalogCreating, setCatalogCreating] = React.useState(false);
+  const [catalogError, setCatalogError] = React.useState('');
+
+  const openCatalogModal = (type: 'category' | 'brand') => {
+    setCatalogModal(type);
+    setCatalogName('');
+    setCatalogError('');
+  };
+
+  const handleCatalogSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const name = catalogName.trim();
+    if (!name || !catalogModal) return;
+
+    setCatalogCreating(true);
+    setCatalogError('');
+    try {
+      if (catalogModal === 'category') {
+        await onCreateCategory(name);
+      } else {
+        await onCreateBrand(name);
+      }
+      setCatalogModal(null);
+      setCatalogName('');
+    } catch (error: any) {
+      setCatalogError(
+        error.response?.data?.message || error.message || `Failed to create ${catalogModal}`
+      );
+    } finally {
+      setCatalogCreating(false);
+    }
+  };
+
   console.log("Categories data:", categories);
   return (
     <div className="bg-white rounded-lg shadow-sm p-6">
@@ -151,9 +180,20 @@ const BasicInfoForm: React.FC<BasicInfoFormProps> = ({
 
         {/* Category */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Category <span className="text-red-500">*</span>
-          </label>
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <label className="block text-sm font-medium text-gray-700">
+              Category <span className="text-red-500">*</span>
+            </label>
+            <button
+              type="button"
+              onClick={() => openCatalogModal('category')}
+              disabled={loading || catalogCreating}
+              className="inline-flex items-center gap-1 text-sm font-medium text-blue-700 hover:text-blue-900 disabled:opacity-50"
+            >
+              <Plus className="h-4 w-4" />
+              Add
+            </button>
+          </div>
           <select
             value={formData.category}
             onChange={(e) => onCategoryChange(e.target.value)}
@@ -172,9 +212,20 @@ const BasicInfoForm: React.FC<BasicInfoFormProps> = ({
 
         {/* Brand */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Brand <span className="text-red-500">*</span>
-          </label>
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <label className="block text-sm font-medium text-gray-700">
+              Brand <span className="text-red-500">*</span>
+            </label>
+            <button
+              type="button"
+              onClick={() => openCatalogModal('brand')}
+              disabled={loading || catalogCreating}
+              className="inline-flex items-center gap-1 text-sm font-medium text-blue-700 hover:text-blue-900 disabled:opacity-50"
+            >
+              <Plus className="h-4 w-4" />
+              Add
+            </button>
+          </div>
           <select
             value={formData.brand}
             onChange={(e) => onFieldChange('brand', e.target.value)}
@@ -191,40 +242,6 @@ const BasicInfoForm: React.FC<BasicInfoFormProps> = ({
           {errors.brand && <p className="text-sm text-red-500 mt-1">{errors.brand}</p>}
         </div>
 
-        {/* Stock */}
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Stock Quantity <span className="text-red-500">*</span>
-          </label>
-          <input
-            type="number"
-            min="0"
-            value={formData.stock}
-            onChange={(e) => onFieldChange('stock', parseInt(e.target.value) || 0)}
-            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-              errors.stock ? 'border-red-500' : 'border-gray-300'
-            }`}
-            placeholder="0"
-            disabled={loading}
-          />
-          {errors.stock && <p className="text-sm text-red-500 mt-1">{errors.stock}</p>}
-        </div>
-
-        {/* Status */}
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Status
-          </label>
-          <select
-            value={formData.status}
-            onChange={(e) => onFieldChange('status', e.target.value as 'active' | 'inactive')}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            disabled={loading}
-          >
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
-          </select>
-        </div>
       </div>
 
       {/* Description */}
@@ -242,90 +259,70 @@ const BasicInfoForm: React.FC<BasicInfoFormProps> = ({
         />
       </div>
 
-      {/* Tags */}
-      <div className="mt-6">
-        <label className="block text-sm font-medium text-gray-700 mb-2">
-          Tags
-        </label>
-        <div className="flex flex-wrap gap-2 mb-2">
-          {formData.tags.map((tag, index) => (
-            <span
-              key={`${tag}-${index}`}
-              className="inline-flex items-center px-2 py-1 bg-blue-100 text-blue-800 text-sm rounded-full"
-            >
-              {tag}
+      {catalogModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <form
+            onSubmit={handleCatalogSubmit}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="catalog-dialog-title"
+            className="w-full max-w-md rounded-lg bg-white p-6 shadow-xl"
+          >
+            <div className="mb-5 flex items-center justify-between gap-4">
+              <h2 id="catalog-dialog-title" className="text-lg font-semibold text-gray-900">
+                Add {catalogModal === 'category' ? 'Category' : 'Brand'}
+              </h2>
               <button
                 type="button"
-                onClick={() => onRemoveTag(tag)}
-                className="ml-1 text-blue-600 hover:text-blue-800"
-                disabled={loading}
+                onClick={() => setCatalogModal(null)}
+                disabled={catalogCreating}
+                className="rounded p-1 text-gray-500 hover:bg-gray-100 hover:text-gray-800 disabled:opacity-50"
+                aria-label="Close dialog"
               >
-                <X className="w-3 h-3" />
+                <X className="h-5 w-5" />
               </button>
-            </span>
-          ))}
+            </div>
+
+            <label htmlFor="catalog-name" className="mb-2 block text-sm font-medium text-gray-700">
+              Name
+            </label>
+            <input
+              id="catalog-name"
+              autoFocus
+              type="text"
+              value={catalogName}
+              onChange={(event) => setCatalogName(event.target.value)}
+              maxLength={50}
+              required
+              disabled={catalogCreating}
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+
+            {catalogError && (
+              <p role="alert" className="mt-3 text-sm text-red-600">{catalogError}</p>
+            )}
+
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setCatalogModal(null)}
+                disabled={catalogCreating}
+                className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={catalogCreating || !catalogName.trim()}
+                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+              >
+                {catalogCreating ? 'Adding...' : 'Add'}
+              </button>
+            </div>
+          </form>
         </div>
-        <input
-          type="text"
-          value={tagInput}
-          onChange={(e) => onTagInputChange(e.target.value)}
-          onKeyDown={onTagInput}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-          placeholder="Type a tag and press Enter"
-          disabled={loading}
-        />
-      </div>
+      )}
 
-      {/* Product Features */}
-      <div className="mt-6">
-        <h3 className="text-md font-medium text-gray-900 mb-4">Product Features</h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {/* Featured */}
-          <div className="flex items-center">
-            <input
-              type="checkbox"
-              id="isFeatured"
-              checked={formData.isFeatured}
-              onChange={(e) => onFieldChange('isFeatured', e.target.checked)}
-              className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-              disabled={loading}
-            />
-            <label htmlFor="isFeatured" className="ml-2 block text-sm text-gray-900">
-              Featured Product
-            </label>
-          </div>
-
-          {/* New Arrival */}
-          <div className="flex items-center">
-            <input
-              type="checkbox"
-              id="isNewArrival"
-              checked={formData.isNewArrival}
-              onChange={(e) => onFieldChange('isNewArrival', e.target.checked)}
-              className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-              disabled={loading}
-            />
-            <label htmlFor="isNewArrival" className="ml-2 block text-sm text-gray-900">
-              New Arrival
-            </label>
-          </div>
-
-          {/* Best Seller */}
-          <div className="flex items-center">
-            <input
-              type="checkbox"
-              id="isBestSeller"
-              checked={formData.isBestSeller}
-              onChange={(e) => onFieldChange('isBestSeller', e.target.checked)}
-              className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-              disabled={loading}
-            />
-            <label htmlFor="isBestSeller" className="ml-2 block text-sm text-gray-900">
-              Best Seller
-            </label>
-          </div>
-        </div>
-      </div>
     </div>
   );
 };

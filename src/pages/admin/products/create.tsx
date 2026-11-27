@@ -1,10 +1,13 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { X, AlertCircle, Loader2 } from "lucide-react";
+import { X, AlertCircle, Loader2, ChevronDown } from "lucide-react";
 import BasicInfoForm from "../../../components/admin/products/BasicInfoForm";
 import ProductSpecsForm from "../../../components/admin/products/ProductSpecsForm";
 import ProductImagesForm from "../../../components/admin/products/ProductImagesForm";
 import ProductFormActions from "../../../components/admin/products/ProductFormActions";
+import ProductOptionalDetailsForm from "../../../components/admin/products/ProductOptionalDetailsForm";
+import { createCategory as createAdminCategory } from "../../../services/adminApi";
+import { createBrand as createAdminBrand } from "../../../services/brandApi";
 import axiosInstance from "../../../utils/axiosInstance";
 import * as productApi from "../../../services/productApi";
 
@@ -47,7 +50,6 @@ interface ProductFormData {
   originalPrice: number;
   category: string;
   brand: string;
-  stock: number;
   tags: string[];
   images: string[];
   specifications: { [key: string]: string };
@@ -66,6 +68,14 @@ const useApiData = () => {
   const [retryCount, setRetryCount] = useState(0);
   const abortControllerRef = useRef<AbortController | null>(null);
   const isMountedRef = useRef(true);
+
+  const addCategory = useCallback((category: Category) => {
+    setCategories((prev) => [...prev.filter((item) => item.id !== category.id), category]);
+  }, []);
+
+  const addBrand = useCallback((brand: Brand) => {
+    setBrands((prev) => [...prev.filter((item) => item._id !== brand._id), brand]);
+  }, []);
 
   const maxRetries = 3;
   const retryDelay = 1000;
@@ -163,8 +173,13 @@ const useApiData = () => {
     };
   }, [fetchData]);
 
-  return { categories, brands, loading, error, refetch: () => fetchData() };
+  return { categories, brands, loading, error, refetch: () => fetchData(), addCategory, addBrand };
 };
+
+const generateSlug = (value: string) => value
+  .toLowerCase()
+  .replace(/[^a-z0-9]+/g, '-')
+  .replace(/(^-|-$)/g, '');
 
 const Toast: React.FC<{
   message: string;
@@ -250,6 +265,8 @@ const CreateProductPage: React.FC = () => {
     loading: dataLoading,
     error: dataError,
     refetch,
+    addCategory,
+    addBrand,
   } = useApiData();
 
   const [submitting, setSubmitting] = useState(false);
@@ -270,7 +287,6 @@ const CreateProductPage: React.FC = () => {
     originalPrice: 0,
     category: "",
     brand: "",
-    stock: 0,
     tags: [],
     images: [],
     specifications: {},
@@ -369,7 +385,6 @@ const CreateProductPage: React.FC = () => {
         originalPrice: Number(initialProductData.originalPrice) || 0,
         category: extractId(initialProductData.category),
         brand: extractId(initialProductData.brand),
-        stock: Number(initialProductData.stock) || 0,
         tags: Array.isArray(initialProductData.tags) ? initialProductData.tags : [],
         images: Array.isArray(initialProductData.images) ? initialProductData.images : [],
         specifications: processSpecifications(
@@ -438,6 +453,39 @@ const CreateProductPage: React.FC = () => {
     },
     [errors.category]
   );
+
+  const handleCreateCategory = useCallback(async (name: string) => {
+    const response = await createAdminCategory({ name, slug: generateSlug(name) });
+    if (!response.success || !response.data?.category) {
+      throw new Error(response.message || "Failed to create category");
+    }
+
+    const createdCategory = response.data.category as Category & { _id?: string };
+    const categoryId = createdCategory.id || createdCategory._id;
+    if (!categoryId) throw new Error("Category was created but its ID was not returned");
+
+    addCategory({ id: categoryId, name: createdCategory.name, slug: createdCategory.slug });
+    handleCategoryChange(categoryId);
+  }, [addCategory, handleCategoryChange]);
+
+  const handleCreateBrand = useCallback(async (name: string) => {
+    const response = await createAdminBrand({
+      name,
+      description: "",
+      logo: "",
+      website: "",
+      isActive: true,
+    });
+    if (!response.success || !response.data?.brand) {
+      throw new Error(response.message || "Failed to create brand");
+    }
+
+    const createdBrand = response.data.brand as Brand;
+    if (!createdBrand._id) throw new Error("Brand was created but its ID was not returned");
+
+    addBrand(createdBrand);
+    handleFieldChange("brand", createdBrand._id);
+  }, [addBrand, handleFieldChange]);
 
   const handleSpecificationChange = useCallback(
     (specifications: { [key: string]: string }) => {
@@ -531,7 +579,6 @@ const CreateProductPage: React.FC = () => {
     if (formData.price <= 0) newErrors.price = "Price must be greater than 0";
     if (!formData.category) newErrors.category = "Category is required";
     if (!formData.brand) newErrors.brand = "Brand is required";
-    if (formData.stock < 0) newErrors.stock = "Stock cannot be negative";
     if (formData.images.length === 0) newErrors.images = "At least one image is required";
 
     setErrors(newErrors);
@@ -569,7 +616,6 @@ const CreateProductPage: React.FC = () => {
           : undefined,
         category: formData.category,
         brand: formData.brand,
-        stock: parseInt(formData.stock.toString()),
         tags: formData.tags,
         images: formData.images,
         specifications: specificationsArray,
@@ -755,19 +801,10 @@ const CreateProductPage: React.FC = () => {
             brands={brands}
             errors={errors}
             loading={submitting}
-            tagInput={tagInput}
             onFieldChange={handleFieldChange}
             onCategoryChange={handleCategoryChange}
-            onTagInputChange={handleTagInputChange}
-            onTagInput={handleTagInput}
-            onRemoveTag={handleRemoveTag}
-          />
-
-          <ProductSpecsForm
-            formData={formData}
-            errors={errors}
-            loading={submitting}
-            onSpecificationChange={handleSpecificationChange}
+            onCreateCategory={handleCreateCategory}
+            onCreateBrand={handleCreateBrand}
           />
 
           <ProductImagesForm
@@ -776,6 +813,69 @@ const CreateProductPage: React.FC = () => {
             onImageUpload={handleImageUpload}
             onRemoveImage={handleRemoveImage}
           />
+
+          {isEdit ? (
+            <>
+              <ProductSpecsForm
+                formData={formData}
+                errors={errors}
+                loading={submitting}
+                onSpecificationChange={handleSpecificationChange}
+              />
+              <ProductOptionalDetailsForm
+                tags={formData.tags}
+                tagInput={tagInput}
+                status={formData.status}
+                isFeatured={formData.isFeatured}
+                isNewArrival={formData.isNewArrival}
+                isBestSeller={formData.isBestSeller}
+                loading={submitting}
+                onFieldChange={handleFieldChange}
+                onTagInputChange={handleTagInputChange}
+                onTagInput={handleTagInput}
+                onRemoveTag={handleRemoveTag}
+              />
+            </>
+          ) : (
+            <>
+              <details className="group">
+                <summary className="flex cursor-pointer list-none items-center justify-between border-b border-gray-200 py-3 text-lg font-semibold text-gray-900">
+                  Specifications
+                  <ChevronDown className="h-5 w-5 transition-transform group-open:rotate-180" />
+                </summary>
+                <div className="pt-4">
+                  <ProductSpecsForm
+                    formData={formData}
+                    errors={errors}
+                    loading={submitting}
+                    onSpecificationChange={handleSpecificationChange}
+                  />
+                </div>
+              </details>
+
+              <details className="group">
+                <summary className="flex cursor-pointer list-none items-center justify-between border-b border-gray-200 py-3 text-lg font-semibold text-gray-900">
+                  Optional Details
+                  <ChevronDown className="h-5 w-5 transition-transform group-open:rotate-180" />
+                </summary>
+                <div className="pt-4">
+                  <ProductOptionalDetailsForm
+                    tags={formData.tags}
+                    tagInput={tagInput}
+                    status={formData.status}
+                    isFeatured={formData.isFeatured}
+                    isNewArrival={formData.isNewArrival}
+                    isBestSeller={formData.isBestSeller}
+                    loading={submitting}
+                    onFieldChange={handleFieldChange}
+                    onTagInputChange={handleTagInputChange}
+                    onTagInput={handleTagInput}
+                    onRemoveTag={handleRemoveTag}
+                  />
+                </div>
+              </details>
+            </>
+          )}
 
           <ProductFormActions
             loading={submitting}

@@ -65,7 +65,7 @@ export interface AdminUserResponse {
 
 export interface UserFilters {
   search?: string;
-  role?: 'admin' | 'customer';
+  role?: 'admin' | 'customer' | 'user' | 'agent';
   isActive?: boolean;
   page?: number;
   limit?: number;
@@ -113,8 +113,7 @@ export interface AdminProductFilters {
   category?: string;
   brand?: string;
   isActive?: boolean;
-  lowStock?: boolean;
-  sortBy?: 'name' | 'price_low' | 'price_high' | 'stock' | 'rating' | 'createdAt';
+  sortBy?: 'name' | 'price_low' | 'price_high' | 'rating' | 'createdAt';
   page?: number;
   limit?: number;
   sortOrder: string;

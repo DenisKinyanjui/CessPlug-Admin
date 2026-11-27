@@ -390,12 +390,6 @@ const CreateFlashDealPage: React.FC = () => {
                               )}
                               <span>•</span>
                               <span>Ksh {product.price}</span>
-                              {product.stock !== undefined && (
-                                <>
-                                  <span>•</span>
-                                  <span>{product.stock} in stock</span>
-                                </>
-                              )}
                             </div>
                           </div>
                         </div>

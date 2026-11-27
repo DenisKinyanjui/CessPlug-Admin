@@ -16,7 +16,6 @@ export interface Product {
   price: number;
   category: string;
   brand: string;
-  stock: number;
   images: string[];
   status: 'active' | 'inactive';
   createdAt: string;

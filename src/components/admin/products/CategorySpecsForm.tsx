@@ -27,7 +27,6 @@ interface ProductFormData {
   originalPrice: number;
   category: string;
   brand: string;
-  stock: number;
   tags: string[];
   images: string[];
   specifications: { [key: string]: any };

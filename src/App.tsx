@@ -29,7 +29,7 @@ import CreateBannerPage from "./pages/admin/banners/create";
 import ChamaManagement from "./pages/admin/chamas/index";
 import CreateChama from "./pages/admin/chamas/create";
 import ChamaDetailPage from "./pages/admin/chamas/[id]";
-import EditChama from "./pages/admin/chamas/edit";
+import EditChama from "./pages/admin/chamas/create";
 import ChamaMembersManagement from "./pages/admin/chamas/members";
 import ChamaContributionsManagement from "./pages/admin/chamas/contributions";
 import ChamaPayoutsManagement from "./pages/admin/chamas/payouts";

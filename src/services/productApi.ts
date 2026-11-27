@@ -19,7 +19,6 @@ export interface AdminCreateProductData {
   images: string[];
   brand: string;
   category: string;
-  stock: number;
   tags: string[];
   specifications?: { [key: string]: any }; // Legacy field for backward compatibility
   specs?: { [key: string]: string | number }; // New dynamic specs field
@@ -42,7 +41,6 @@ const transformProductData = (formData: any): AdminCreateProductData => {
     images: Array.isArray(formData.images) ? formData.images : [],
     brand: formData.brand,
     category: formData.category,
-    stock: Number(formData.stock),
     tags: Array.isArray(formData.tags) ? formData.tags : [],
     features: Array.isArray(formData.features) ? formData.features : [],
     isFeatured: Boolean(formData.isFeatured),
@@ -111,10 +109,6 @@ const validateProductData = (data: AdminCreateProductData): string[] => {
 
   if (!data.category) {
     errors.push('Product category is required');
-  }
-
-  if (data.stock === undefined || data.stock < 0) {
-    errors.push('Valid stock quantity is required');
   }
 
   if (!Array.isArray(data.images) || data.images.length === 0) {

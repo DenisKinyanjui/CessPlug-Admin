@@ -89,7 +89,6 @@ export const getProductSalesStats = async (params?: {
       name: string;
       totalSold: number;
       totalRevenue: number;
-      stock: number;
       images?: string[];
     }>;
   };

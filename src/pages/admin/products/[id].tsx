@@ -329,12 +329,6 @@ const ProductDetailPage: React.FC = () => {
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-xs sm:text-sm text-gray-600">Stock:</span>
-                        <span className={`text-xs sm:text-sm font-medium ${product.stock < 20 ? 'text-red-600' : 'text-green-600'}`}>
-                          {product.stock} units
-                        </span>
-                      </div>
-                      <div className="flex justify-between">
                         <span className="text-xs sm:text-sm text-gray-600">Status:</span>
                         <span className={`inline-flex px-2 py-0.5 sm:py-1 text-xs font-semibold rounded-full ${
                           product.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'

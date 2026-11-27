@@ -13,7 +13,6 @@ const EditChama = () => {
     name: '',
     description: '',
     weeklyContribution: '',
-    totalWeeks: '',
   });
   const [originalData, setOriginalData] = useState<any>(null);
 
@@ -33,7 +32,6 @@ const EditChama = () => {
         name: chama.name || '',
         description: chama.description || '',
         weeklyContribution: (chama.weeklyContribution ?? '').toString(),
-        totalWeeks: (chama.totalWeeks ?? '').toString(),
       });
     } catch (err: any) {
       setError(err.message || 'Failed to load chama details');
@@ -63,10 +61,6 @@ const EditChama = () => {
       setError('Weekly contribution amount must be greater than 0');
       return false;
     }
-    if (!formData.totalWeeks || parseInt(formData.totalWeeks) <= 0) {
-      setError('Total weeks must be greater than 0');
-      return false;
-    }
     return true;
   };
 
@@ -84,7 +78,6 @@ const EditChama = () => {
         name: formData.name,
         description: formData.description,
         weeklyContribution: parseFloat(formData.weeklyContribution),
-        totalWeeks: parseInt(formData.totalWeeks),
       };
 
       await updateChama(id!, updateData);
@@ -119,7 +112,6 @@ const EditChama = () => {
     name: originalData.name || '',
     description: originalData.description || '',
     weeklyContribution: (originalData.weeklyContribution ?? '').toString(),
-    totalWeeks: (originalData.totalWeeks ?? '').toString(),
   });
 
   return (
@@ -200,27 +192,10 @@ const EditChama = () => {
               <p className="text-sm text-gray-500 mt-1">Amount each member contributes weekly</p>
             </div>
 
-            {/* Total Weeks */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Duration (Weeks) *
-              </label>
-              <input
-                type="number"
-                name="totalWeeks"
-                value={formData.totalWeeks}
-                onChange={handleInputChange}
-                placeholder="e.g., 52"
-                min="0"
-                step="1"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
-              />
-              <p className="text-sm text-gray-500 mt-1">Total number of weeks for this contribution cycle</p>
-            </div>
           </div>
 
           {/* Form Summary */}
-          {formData.name && formData.weeklyContribution && formData.totalWeeks && (
+          {formData.name && formData.weeklyContribution && (
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 space-y-2">
               <h3 className="font-medium text-blue-900">Summary</h3>
               <div className="grid grid-cols-3 gap-4 text-sm">
@@ -229,14 +204,12 @@ const EditChama = () => {
                   <p className="font-medium text-blue-900">{formData.name}</p>
                 </div>
                 <div>
-                  <p className="text-blue-700">Total Collection</p>
-                  <p className="font-medium text-blue-900">
-                    KES {(parseFloat(formData.weeklyContribution) * parseInt(formData.totalWeeks)).toLocaleString()}
-                  </p>
+                  <p className="text-blue-700">Weekly Contribution</p>
+                  <p className="font-medium text-blue-900">KES {parseFloat(formData.weeklyContribution).toLocaleString()}</p>
                 </div>
                 <div>
-                  <p className="text-blue-700">Duration</p>
-                  <p className="font-medium text-blue-900">{formData.totalWeeks} weeks</p>
+                  <p className="text-blue-700">Total Weeks</p>
+                  <p className="font-medium text-blue-900">{originalData.members?.length || 0}</p>
                 </div>
               </div>
             </div>

@@ -19,7 +19,6 @@ interface TopProduct {
   name: string;
   sold: number;
   revenue: number;
-  stock: number;
   image?: string;
 }
 
@@ -63,7 +62,6 @@ const AdminDashboard: React.FC = () => {
             name: product.name,
             sold: product.totalSold,
             revenue: product.totalRevenue,
-            stock: product.stock,
             image: product.images?.[0],
           }))
         );
@@ -366,10 +364,6 @@ const AdminDashboard: React.FC = () => {
                         <div className="flex items-center space-x-2 mt-1">
                           <p className="text-xs text-gray-500">
                             {product.sold.toLocaleString()} sold
-                          </p>
-                          <span className="text-xs text-gray-400">•</span>
-                          <p className="text-xs text-gray-500">
-                            Stock: {product.stock.toLocaleString()}
                           </p>
                         </div>
                       </div>

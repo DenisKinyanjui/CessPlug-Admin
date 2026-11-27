@@ -29,8 +29,6 @@ const ProductsPage: React.FC = () => {
     total: 0,
     active: 0,
     inactive: 0,
-    lowStock: 0,
-    outOfStock: 0,
     featured: 0,
     newArrivals: 0,
     bestSellers: 0,
@@ -70,8 +68,6 @@ const ProductsPage: React.FC = () => {
         total: paginationData.total,
         active: fetchedProducts.filter((p) => p.status === "active").length,
         inactive: fetchedProducts.filter((p) => p.status === "inactive").length,
-        lowStock: fetchedProducts.filter((p) => p.stock > 0 && p.stock < 20).length,
-        outOfStock: fetchedProducts.filter((p) => p.stock === 0).length,
         featured: fetchedProducts.filter((p) => p.isFeatured).length,
         newArrivals: fetchedProducts.filter((p) => p.isNewArrival).length,
         bestSellers: fetchedProducts.filter((p) => p.isBestSeller).length,
@@ -143,26 +139,6 @@ const ProductsPage: React.FC = () => {
       sortable: true,
       render: (value: number) => (
         <span className="text-xs sm:text-sm">Ksh {value.toFixed(2)}</span>
-      ),
-    },
-    {
-      key: "stock",
-      label: "Stock",
-      sortable: true,
-      render: (value: number) => (
-        <span
-          className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-            value > 50
-              ? "bg-green-100 text-green-800"
-              : value > 20
-              ? "bg-yellow-100 text-yellow-800"
-              : value > 0
-              ? "bg-orange-100 text-orange-800"
-              : "bg-red-100 text-red-800"
-          }`}
-        >
-          {value} units
-        </span>
       ),
     },
     {
@@ -290,7 +266,7 @@ const ProductsPage: React.FC = () => {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
         <div className="bg-white p-4 rounded-lg shadow-sm border">
           <div className="flex items-center">
             <Package className="h-6 sm:h-8 w-6 sm:w-8 text-blue-500 mr-2 sm:mr-3" />
@@ -300,30 +276,12 @@ const ProductsPage: React.FC = () => {
             </div>
           </div>
         </div>
-        {/* <div className="bg-white p-4 rounded-lg shadow-sm border">
+        <div className="bg-white p-4 rounded-lg shadow-sm border">
           <div className="flex items-center">
             <Package className="h-6 sm:h-8 w-6 sm:w-8 text-green-500 mr-2 sm:mr-3" />
             <div>
               <p className="text-xs sm:text-sm text-gray-600">Active Products</p>
               <p className="text-lg sm:text-xl font-semibold">{stats.active}</p>
-            </div>
-          </div>
-        </div> */}
-        <div className="bg-white p-4 rounded-lg shadow-sm border">
-          <div className="flex items-center">
-            <Package className="h-6 sm:h-8 w-6 sm:w-8 text-yellow-500 mr-2 sm:mr-3" />
-            <div>
-              <p className="text-xs sm:text-sm text-gray-600">Low Stock</p>
-              <p className="text-lg sm:text-xl font-semibold">{stats.lowStock}</p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white p-4 rounded-lg shadow-sm border">
-          <div className="flex items-center">
-            <Package className="h-6 sm:h-8 w-6 sm:w-8 text-red-500 mr-2 sm:mr-3" />
-            <div>
-              <p className="text-xs sm:text-sm text-gray-600">Out of Stock</p>
-              <p className="text-lg sm:text-xl font-semibold">{stats.outOfStock}</p>
             </div>
           </div>
         </div>
